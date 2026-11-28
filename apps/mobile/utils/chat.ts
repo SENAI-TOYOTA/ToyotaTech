@@ -64,6 +64,9 @@ type ChatIntentId =
   | "financing"
   | "tires"
   | "engineOil"
+  | "emergencies"
+  | "traction4x4"
+  | "manualSpecs"
   | "hybrid"
   | "safety"
   | "firstKm"
@@ -121,26 +124,85 @@ const chatIntents: ChatIntent[] = [
       "psi",
       "tpms",
       "estepe",
+      "macaco",
       "roda",
       "furo",
+      "265/60",
     ],
   },
   {
     id: "engineOil",
     keywords: [
       "oleo",
+      "5w-30",
+      "5w30",
+      "acea",
       "fluido",
       "lubrific",
       "arrefecimento",
-      "motor",
-      "potencia",
-      "cavalos",
       "combustivel",
+      "diesel",
+      "s10",
+      "arla",
+      "adblue",
+      "dpf",
+      "regeneracao",
+      "fuligem",
       "gasolina",
       "etanol",
       "tanque",
-      "freio",
       "pastilha",
+    ],
+  },
+  {
+    id: "emergencies",
+    keywords: [
+      "emergenc",
+      "smart key",
+      "chave sem bateria",
+      "chave presencial",
+      "start/stop",
+      "bateria arriada",
+      "chupeta",
+      "partida auxiliar",
+      "fusivel",
+      "fusiveis",
+      "guincho",
+    ],
+  },
+  {
+    id: "traction4x4",
+    keywords: [
+      "4x4",
+      "4x2",
+      "tracao",
+      "reduzida",
+      "off-road",
+      "offroad",
+      "atoleiro",
+      "diferencial",
+      "dac",
+      "assistente de descida",
+      "modo eco",
+      "modo power",
+      "h2",
+      "h4",
+      "l4",
+    ],
+  },
+  {
+    id: "manualSpecs",
+    keywords: [
+      "carga util",
+      "capacidade de carga",
+      "3500 kg",
+      "3.500 kg",
+      "750 kg",
+      "1000 kg",
+      "1.000 kg",
+      "palheta",
+      "limpador",
+      "reset de manutencao",
     ],
   },
   {
@@ -148,7 +210,6 @@ const chatIntents: ChatIntent[] = [
     keywords: [
       "hibrid",
       "eletric",
-      "bateria",
       "consumo",
       "econom",
       "autonomia",
@@ -164,12 +225,17 @@ const chatIntents: ChatIntent[] = [
       "sense",
       "tss",
       "colisao",
+      "pcs",
+      "lda",
       "radar",
       "acc",
       "piloto",
       "faixa",
-      "airbag",
-      "farol",
+      "multimidia",
+      "carplay",
+      "android auto",
+      "bluetooth",
+      "volante",
     ],
   },
   {
@@ -189,12 +255,13 @@ const chatIntents: ChatIntent[] = [
       "painel",
       "luz",
       "alerta",
-      "multimidia",
-      "carplay",
-      "android auto",
-      "bluetooth",
-      "chave",
-      "acessorio",
+      "superaquecimento",
+      "temperatura do motor",
+      "pressao do oleo",
+      "injecao",
+      "airbag",
+      "srs",
+      "abs",
       "alarme",
       "ar condicionado",
       "porta malas",
@@ -688,7 +755,7 @@ function documentReply(
   if (document.id === "manual") {
     const vehicle = garage.vehicle;
     return {
-      text: `${baseText} Resumo do manual do seu ${vehicle.model} (${vehicle.engine}): óleo sintético genuíno SAE 0W-16/0W-20 (4,2 L), calibragem dos pneus a frio em 33 psi (dianteiros) e 32 psi (traseiros), tanque de 43 L, revisões a cada 10.000 km ou 12 meses e pacote Toyota Safety Sense. Você também pode me perguntar sobre pneus, óleo, sistema híbrido, painel, multimídia ou primeiros 1.000 km!`,
+      text: `${baseText} O Manual do Proprietário (${vehicle.model}) está organizado em 7 abas: 1. Luzes do Painel, 2. Pneus e Estepe (265/60 R18 • 29 PSI), 3. Óleo e Fluidos (5W-30 ACEA C2 • 7,9 L e Diesel S10 • 80 L), 4. Emergências, 5. Tração 4x4 (H2, H4, L4), 6. Segurança (TSS) e Multimídia e 7. Revisões e Capacidades.`,
       action: { label: route.label, href: route.href },
     };
   }
@@ -704,22 +771,57 @@ function documentReply(
 }
 
 function tiresReply(garage: GarageData | null): ChatReply {
-  const model = garage?.vehicle.model ?? "Toyota Corolla";
+  const model = garage?.vehicle.model ?? "Toyota Hilux SRX 2025";
   return {
-    text: `Segundo o manual do ${model}, a pressão recomendada com os pneus frios é de 33 psi nos dianteiros e 32 psi nos traseiros (ou 35 psi com carga máxima). O sistema TPMS monitora a pressão no painel e avisa se algum pneu esvaziar. Calibre ao menos uma vez por mês e antes de viajar.`,
+    text: `No manual da ${model}: a medida original é 265/60 R18 (incluindo o estepe) e a calibragem padrão com os pneus frios é de 29 PSI. O estepe fica sob a caçamba (baixado pela haste acima do para-choque traseiro) e o macaco deve ser apoiado apenas nos pontos reforçados do chassi. Após calibrar, faça o reset do TPMS no computador de bordo.`,
     action: {
-      label: "Ver guia de Pneus e TPMS",
-      href: { pathname: "/content/[id]", params: { id: "guia-pneus-tpms" } },
+      label: "Ver Pneus e Estepe no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "pneus" } },
     },
   };
 }
 
 function engineOilReply(garage: GarageData | null): ChatReply {
-  const model = garage?.vehicle.model ?? "Toyota Corolla Altis";
-  const engine = garage?.vehicle.engine ?? "1.8 Hybrid";
+  const model = garage?.vehicle.model ?? "Toyota Hilux SRX 2025";
   return {
-    text: `No manual do ${model} (${engine}), a especificação recomendada é óleo sintético genuíno Toyota SAE 0W-16 ou 0W-20 (capacidade de 4,2 L com filtro), fluido de freio DOT 3/DOT 4 e tanque de combustível de 43 litros (etanol ou gasolina em qualquer proporção). A troca de óleo e filtro ocorre a cada 10.000 km ou 12 meses.`,
-    action: { label: "Ver manual", href: "/manual-do-veiculo" },
+    text: `No manual da ${model} (2.8 Turbo Diesel): utilize óleo 100% Sintético 5W-30 norma mínima ACEA C2 (baixo teor de cinzas para preservar o filtro DPF), com capacidade de aproximadamente 7,9 litros (com filtro). O combustível é exclusivamente Diesel S10 (tanque de 80 L), com uso de Arla 32 certificado (ISO 22241).`,
+    action: {
+      label: "Ver Óleo e Fluidos no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "oleo" } },
+    },
+  };
+}
+
+function emergenciesReply(): ChatReply {
+  return {
+    text: "Em Emergências do Dia a Dia no manual da Hilux SRX: se a Smart Key ficar sem bateria, destranque a porta com a lâmina metálica e encoste o emblema da chave no botão Start/Stop pisando no freio. Para chupeta, conecte positivo (+) com positivo e o negativo (-) no chassi metálico sem pintura. Para reboque 4x4 automático, utilize sempre guincho plataforma (4 rodas fora do chão).",
+    action: {
+      label: "Ver Emergências no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "emergencias" } },
+    },
+  };
+}
+
+function traction4x4Reply(): ChatReply {
+  return {
+    text: "No manual de Tração 4x4 da Hilux SRX: use H2 (4x2) no asfalto seco; H4 (4x4 Alta, até 100 km/h) em terra, areia ou piso escorregadio; e L4 (4x4 Reduzida) em atoleiros ou rampas severas — parando totalmente o veículo com o câmbio em N (Neutro) antes de engatar L4. Conta ainda com assistente de descida (DAC), bloqueio do diferencial traseiro e modos Eco/Power.",
+    action: {
+      label: "Ver Tração 4x4 no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "tracao" } },
+    },
+  };
+}
+
+function manualSpecsReply(): ChatReply {
+  return {
+    text: "Especificações rápidas da Hilux SRX 2025 no manual: revisões a cada 10.000 km ou 12 meses, garantia de 5 anos (extensível até 10 anos / 200.000 km pelo Toyota 10), carga útil de ~1.000 kg e capacidade de reboque de até 750 kg (sem freio) ou 3.500 kg (com freio).",
+    action: {
+      label: "Ver Revisões e Capacidades no Manual",
+      href: {
+        pathname: "/manual-do-veiculo",
+        params: { tab: "especificacoes" },
+      },
+    },
   };
 }
 
@@ -736,13 +838,10 @@ function hybridReply(garage: GarageData | null): ChatReply {
 
 function safetyReply(): ChatReply {
   return {
-    text: "O pacote Toyota Safety Sense (TSS) do manual inclui: Sistema de Pré-Colisão Frontal (PCS) com alerta e frenagem automática para veículos, pedestres e ciclistas, Controle de Cruzeiro Adaptativo (ACC), Assistente de Permanência em Faixa (LTA), Farol Alto Automático (AHB) e 7 airbags de série.",
+    text: "Na aba Segurança e Multimídia do manual da Hilux SRX: o pacote Toyota Safety Sense inclui ACC (Piloto Automático Adaptativo), LDA (Alerta de Mudança de Faixa) e PCS (Sistema de Pré-Colisão com frenagem de emergência). A central multimídia oferece Android Auto e Apple CarPlay (via USB ou sem fio) e comandos no volante.",
     action: {
-      label: "Ver guia Safety Sense",
-      href: {
-        pathname: "/content/[id]",
-        params: { id: "toyota-safety-sense" },
-      },
+      label: "Ver Segurança e Multimídia no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "seguranca" } },
     },
   };
 }
@@ -761,10 +860,13 @@ function firstKmReply(): ChatReply {
 }
 
 function dashboardMultimediaReply(garage: GarageData | null): ChatReply {
-  const model = garage?.vehicle.model ?? "seu Toyota";
+  const model = garage?.vehicle.model ?? "Toyota Hilux SRX 2025";
   return {
-    text: `No manual do ${model}: luzes vermelhas no painel indicam parada imediata (freio, temperatura, óleo); luzes amarelas indicam atenção (TPMS dos pneus, injeção ou sistema híbrido); e a luz verde EV indica rodagem 100% elétrica. A central multimídia possui Apple CarPlay e Android Auto sem fio, chave presencial Smart Entry e porta-malas de 470 litros.`,
-    action: { label: "Ver manual", href: "/manual-do-veiculo" },
+    text: `No guia de Luzes do Painel da ${model}: luzes vermelhas indicam perigo imediato (Pressão do Óleo, Temperatura do Motor, Bateria, Freio e Airbag/SRS); luzes amarelas indicam atenção (Injeção, Filtro DPF, Arla 32/AdBlue, ABS e pressão dos pneus TPMS); e luzes verdes/azuis são informativas.`,
+    action: {
+      label: "Ver Luzes do Painel no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "painel" } },
+    },
   };
 }
 
@@ -985,6 +1087,54 @@ function goodbyeReply(context: ChatContext, variation: number): ChatReply {
   };
 }
 
+type ChatIntentHandler = (params: {
+  context: ChatContext;
+  garage: GarageData | null;
+  normalized: string;
+  words: string[];
+  variation: number;
+}) => ChatReply;
+
+const garageOnlyIntents = new Set<ChatIntentId>([
+  "status",
+  "financing",
+  "documents",
+  "recall",
+  "revision",
+  "order",
+  "vehicle",
+]);
+
+const intentHandlers: Record<ChatIntentId, ChatIntentHandler> = {
+  status: ({ garage }) => statusReply(garage!),
+  financing: ({ garage }) => financingReply(garage!),
+  tires: ({ garage }) => tiresReply(garage),
+  engineOil: ({ garage }) => engineOilReply(garage),
+  emergencies: () => emergenciesReply(),
+  traction4x4: () => traction4x4Reply(),
+  manualSpecs: () => manualSpecsReply(),
+  hybrid: ({ garage }) => hybridReply(garage),
+  safety: () => safetyReply(),
+  firstKm: () => firstKmReply(),
+  dashboardMultimedia: ({ garage }) => dashboardMultimediaReply(garage),
+  travel: () => travelReply(),
+  toyota10: () => toyota10Reply(),
+  modelsNews: ({ normalized }) => modelsNewsReply(normalized),
+  profileAccount: ({ context }) => profileAccountReply(context),
+  documents: ({ garage, normalized, words }) =>
+    documentsReply(garage!, normalized, words),
+  recall: ({ garage }) => recallReply(garage!),
+  revision: ({ garage }) => revisionReply(garage!),
+  order: ({ garage }) => orderReply(garage!),
+  vehicle: ({ garage }) => vehicleReply(garage!),
+  accessibility: () => accessibilityReply,
+  help: () => ({ text: helpReply }),
+  thanks: ({ context, variation }) => thanksReply(context, variation),
+  goodbye: ({ context, variation }) => goodbyeReply(context, variation),
+  howAreYou: ({ context, variation }) => howAreYouReply(context, variation),
+  greeting: ({ context, variation }) => greetingReply(context, variation),
+};
+
 export function resolveChatReply(
   prompt: string,
   context: ChatContext,
@@ -1002,93 +1152,17 @@ export function resolveChatReply(
 
   const garage = context.garage;
 
-  if (!garage) {
-    switch (intent.id) {
-      case "tires":
-        return tiresReply(null);
-      case "engineOil":
-        return engineOilReply(null);
-      case "hybrid":
-        return hybridReply(null);
-      case "safety":
-        return safetyReply();
-      case "firstKm":
-        return firstKmReply();
-      case "dashboardMultimedia":
-        return dashboardMultimediaReply(null);
-      case "travel":
-        return travelReply();
-      case "toyota10":
-        return toyota10Reply();
-      case "modelsNews":
-        return modelsNewsReply(normalized);
-      case "profileAccount":
-        return profileAccountReply(context);
-      case "accessibility":
-        return accessibilityReply;
-      case "help":
-        return { text: helpReply };
-      case "thanks":
-        return thanksReply(context, variation);
-      case "goodbye":
-        return goodbyeReply(context, variation);
-      case "howAreYou":
-        return howAreYouReply(context, variation);
-      case "greeting":
-        return greetingReply(context, variation);
-      default:
-        return missingGarageReply(context);
-    }
+  if (!garage && garageOnlyIntents.has(intent.id)) {
+    return missingGarageReply(context);
   }
 
-  switch (intent.id) {
-    case "status":
-      return statusReply(garage);
-    case "financing":
-      return financingReply(garage);
-    case "tires":
-      return tiresReply(garage);
-    case "engineOil":
-      return engineOilReply(garage);
-    case "hybrid":
-      return hybridReply(garage);
-    case "safety":
-      return safetyReply();
-    case "firstKm":
-      return firstKmReply();
-    case "dashboardMultimedia":
-      return dashboardMultimediaReply(garage);
-    case "travel":
-      return travelReply();
-    case "toyota10":
-      return toyota10Reply();
-    case "modelsNews":
-      return modelsNewsReply(normalized);
-    case "profileAccount":
-      return profileAccountReply(context);
-    case "documents":
-      return documentsReply(garage, normalized, words);
-    case "recall":
-      return recallReply(garage);
-    case "revision":
-      return revisionReply(garage);
-    case "order":
-      return orderReply(garage);
-    case "vehicle":
-      return vehicleReply(garage);
-    case "accessibility":
-      return accessibilityReply;
-    case "help":
-      return { text: helpReply };
-    case "thanks":
-      return thanksReply(context, variation);
-    case "goodbye":
-      return goodbyeReply(context, variation);
-    case "howAreYou":
-      return howAreYouReply(context, variation);
-    default:
-      return greetingReply(context, variation);
-  }
+  return intentHandlers[intent.id]({
+    context,
+    garage,
+    normalized,
+    words,
+    variation,
+  });
 }
 
 export function formatChatTime(date: Date) {

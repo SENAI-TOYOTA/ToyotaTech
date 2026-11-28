@@ -601,10 +601,87 @@ function useChatSpeech() {
     []
   );
 
+  interface WebSynthAudioContext {
+    currentTime: number;
+    destination: unknown;
+    createOscillator: () => {
+      type: string;
+      frequency: {
+        setValueAtTime: (value: number, time: number) => void;
+        exponentialRampToValueAtTime: (value: number, time: number) => void;
+      };
+      connect: (node: unknown) => void;
+      start: (when?: number) => void;
+      stop: (when?: number) => void;
+    };
+    createGain: () => {
+      gain: {
+        setValueAtTime: (value: number, time: number) => void;
+        exponentialRampToValueAtTime: (value: number, time: number) => void;
+      };
+      connect: (node: unknown) => void;
+    };
+    close?: () => Promise<void>;
+  }
+
+  function playTechyCarChime() {
+    if (Platform.OS !== "web" || typeof window === "undefined") {
+      return;
+    }
+    try {
+      const win = window as unknown as {
+        AudioContext?: new () => WebSynthAudioContext;
+        webkitAudioContext?: new () => WebSynthAudioContext;
+      };
+      const AudioCtx = win.AudioContext || win.webkitAudioContext;
+      if (!AudioCtx) {
+        return;
+      }
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const revOsc = ctx.createOscillator();
+      const revGain = ctx.createGain();
+      revOsc.type = "sawtooth";
+      revOsc.frequency.setValueAtTime(95, now);
+      revOsc.frequency.exponentialRampToValueAtTime(185, now + 0.14);
+      revGain.gain.setValueAtTime(0.04, now);
+      revGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      revOsc.connect(revGain);
+      revGain.connect(ctx.destination);
+      revOsc.start(now);
+      revOsc.stop(now + 0.16);
+
+      const chimeOsc = ctx.createOscillator();
+      const chimeGain = ctx.createGain();
+      chimeOsc.type = "sine";
+      chimeOsc.frequency.setValueAtTime(520, now + 0.04);
+      chimeOsc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+      chimeGain.gain.setValueAtTime(0.06, now + 0.04);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      chimeOsc.connect(chimeGain);
+      chimeGain.connect(ctx.destination);
+      chimeOsc.start(now + 0.04);
+      chimeOsc.stop(now + 0.18);
+
+      setTimeout(() => {
+        void ctx.close?.();
+      }, 300);
+    } catch {
+      return;
+    }
+  }
+
   const speakText = useCallback(
     (text: string, messageId: string, customAudioUrl?: string) => {
       AccessibilityInfo.announceForAccessibility(text);
       stopSpeech();
+
+      const isUserBlob =
+        Boolean(customAudioUrl) && Boolean(customAudioUrl?.startsWith("blob:"));
+      if (!isUserBlob) {
+        playTechyCarChime();
+      }
 
       if (Platform.OS === "web" && typeof window !== "undefined") {
         const AudioCtor = (
@@ -614,8 +691,7 @@ function useChatSpeech() {
           try {
             const src = customAudioUrl || ttsAudioUrl(text);
             const audio = new AudioCtor(src);
-            audio.playbackRate =
-              customAudioUrl && customAudioUrl.startsWith("blob:") ? 1.0 : 1.12;
+            audio.playbackRate = 1.0;
             audio.onended = () => {
               setSpeakingMessageId((current) =>
                 current === messageId ? null : current
