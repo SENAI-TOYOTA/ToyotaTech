@@ -17,6 +17,15 @@ export interface ChatMessage {
   text: string;
   time: string;
   action?: ChatAction;
+  audioUrl?: string;
+  audioDurationSec?: number;
+}
+
+export function formatAudioDuration(seconds: number): string {
+  const safeSeconds = Math.max(1, Math.round(seconds));
+  const mins = Math.floor(safeSeconds / 60);
+  const secs = safeSeconds % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
 export interface ChatSuggestion {
@@ -53,11 +62,22 @@ interface BuildChatContextInput {
 type ChatIntentId =
   | "status"
   | "financing"
+  | "tires"
+  | "engineOil"
+  | "hybrid"
+  | "safety"
+  | "firstKm"
+  | "dashboardMultimedia"
+  | "travel"
+  | "toyota10"
+  | "modelsNews"
+  | "profileAccount"
   | "documents"
   | "recall"
   | "revision"
   | "order"
   | "vehicle"
+  | "accessibility"
   | "help"
   | "thanks"
   | "goodbye"
@@ -93,8 +113,144 @@ const chatIntents: ChatIntent[] = [
     ],
   },
   {
+    id: "tires",
+    keywords: [
+      "pneu",
+      "calibr",
+      "pressao",
+      "psi",
+      "tpms",
+      "estepe",
+      "roda",
+      "furo",
+    ],
+  },
+  {
+    id: "engineOil",
+    keywords: [
+      "oleo",
+      "fluido",
+      "lubrific",
+      "arrefecimento",
+      "motor",
+      "potencia",
+      "cavalos",
+      "combustivel",
+      "gasolina",
+      "etanol",
+      "tanque",
+      "freio",
+      "pastilha",
+    ],
+  },
+  {
+    id: "hybrid",
+    keywords: [
+      "hibrid",
+      "eletric",
+      "bateria",
+      "consumo",
+      "econom",
+      "autonomia",
+      "regenerativ",
+      "modo ev",
+    ],
+  },
+  {
+    id: "safety",
+    keywords: [
+      "seguranc",
+      "safety",
+      "sense",
+      "tss",
+      "colisao",
+      "radar",
+      "acc",
+      "piloto",
+      "faixa",
+      "airbag",
+      "farol",
+    ],
+  },
+  {
+    id: "firstKm",
+    keywords: [
+      "1000",
+      "mil km",
+      "amaciar",
+      "amaciamento",
+      "cuidados iniciais",
+      "carro novo",
+    ],
+  },
+  {
+    id: "dashboardMultimedia",
+    keywords: [
+      "painel",
+      "luz",
+      "alerta",
+      "multimidia",
+      "carplay",
+      "android auto",
+      "bluetooth",
+      "chave",
+      "acessorio",
+      "alarme",
+      "ar condicionado",
+      "porta malas",
+      "porta-malas",
+    ],
+  },
+  {
+    id: "travel",
+    keywords: ["viagem", "viajar", "estrada", "bagagem", "checklist"],
+  },
+  {
+    id: "toyota10",
+    keywords: ["toyota 10", "10 anos", "200 mil", "extensao de garantia"],
+  },
+  {
+    id: "modelsNews",
+    keywords: [
+      "yaris",
+      "rav4",
+      "hilux",
+      "sw4",
+      "bz4x",
+      "gr corolla",
+      "corolla cross",
+      "60 anos",
+      "blindagem",
+      "novidade",
+      "noticia",
+      "lancamento",
+      "artigo",
+    ],
+  },
+  {
+    id: "profileAccount",
+    keywords: [
+      "perfil",
+      "cpf",
+      "meus dados",
+      "minha conta",
+      "data de nascimento",
+    ],
+  },
+  {
     id: "documents",
-    keywords: ["document", "nota", "fiscal", "crlv", "manual", "garantia"],
+    keywords: [
+      "document",
+      "nota",
+      "fiscal",
+      "crlv",
+      "manual",
+      "proprietario",
+      "capitulo",
+      "ficha tecnica",
+      "especificac",
+      "garantia",
+    ],
   },
   { id: "recall", keywords: ["recall", "campanha"] },
   {
@@ -103,6 +259,18 @@ const chatIntents: ChatIntent[] = [
   },
   { id: "order", keywords: ["pedido", "compra", "concessionaria"] },
   { id: "vehicle", keywords: ["chassi", "garagem", "veicul", "carro"] },
+  {
+    id: "accessibility",
+    keywords: [
+      "acessibil",
+      "libras",
+      "surd",
+      "auditiv",
+      "visual",
+      "voz",
+      "audio",
+    ],
+  },
   {
     id: "help",
     keywords: ["ajuda", "ajudar", "comando", "o que voce faz", "o que sabe"],
@@ -157,7 +325,13 @@ const documentRoutes: DocumentRoute[] = [
   { id: "crlv", keywords: ["crlv"], href: "/crlv", label: "Ver CRLV-e" },
   {
     id: "manual",
-    keywords: ["manual"],
+    keywords: [
+      "manual",
+      "proprietario",
+      "capitulo",
+      "ficha tecnica",
+      "especificac",
+    ],
     href: "/manual-do-veiculo",
     label: "Ver manual",
   },
@@ -224,6 +398,76 @@ const goodbyeTemplates = [
 
 const helpReply =
   "Posso ajudar com status da montagem, financiamento e boleto, documentos, plano de revisões, recall, pedido e dados do veículo. Por onde começamos?";
+
+const accessibilityReply: ChatReply = {
+  text: "Este chat conta com leitura em voz alta (botão Ouvir), ditado por voz no microfone, ampliação de texto (A+) e tradução em Libras.",
+  action: { label: "Ver acessibilidade", href: "/accessibility" },
+};
+
+const librasStopwords = new Set([
+  "o",
+  "a",
+  "os",
+  "as",
+  "um",
+  "uma",
+  "de",
+  "do",
+  "da",
+  "dos",
+  "das",
+  "em",
+  "no",
+  "na",
+  "nos",
+  "nas",
+  "por",
+  "para",
+  "com",
+  "que",
+  "e",
+  "ou",
+  "se",
+  "ao",
+  "aos",
+]);
+
+export function toLibrasGloss(text: string): string[] {
+  const cleaned = text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9\s]/g, " ")
+    .toLowerCase();
+  const tokens = cleaned
+    .split(/\s+/)
+    .filter((word) => word.length > 0 && !librasStopwords.has(word))
+    .map((word) => word.toUpperCase());
+
+  return tokens.length > 0 ? tokens : ["OLA", "TOYOTA", "TECHY"];
+}
+
+function getLocalMediaBaseUrl(): string {
+  const baseUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  return (baseUrl || "http://localhost:4000").replace(/\/$/, "");
+}
+
+export function librasCharUrl(char: string): string {
+  const normalized = char
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  const safeChar = normalized.slice(0, 1) || "a";
+  return `${getLocalMediaBaseUrl()}/libras/${safeChar}.png`;
+}
+
+export function ttsAudioUrl(text: string): string {
+  return `${getLocalMediaBaseUrl()}/tts?text=${encodeURIComponent(text)}`;
+}
+
+export function sttEndpointUrl(): string {
+  return `${getLocalMediaBaseUrl()}/stt`;
+}
 
 function fillTemplate(template: string, context: ChatContext) {
   const name = context.firstName ? `, ${context.firstName}` : "";
@@ -431,13 +675,183 @@ function financingReply(garage: GarageData): ChatReply {
   };
 }
 
-function documentReply(document: GarageDocument, route: DocumentRoute) {
-  const text =
+function documentReply(
+  document: GarageDocument,
+  route: DocumentRoute,
+  garage: GarageData
+) {
+  const baseText =
     document.status === "available"
       ? `${document.title} está disponível desde ${document.date}.`
       : `${document.title} está em processamento desde ${document.date}. O app avisa quando for liberado.`;
 
-  return { text, action: { label: route.label, href: route.href } };
+  if (document.id === "manual") {
+    const vehicle = garage.vehicle;
+    return {
+      text: `${baseText} Resumo do manual do seu ${vehicle.model} (${vehicle.engine}): óleo sintético genuíno SAE 0W-16/0W-20 (4,2 L), calibragem dos pneus a frio em 33 psi (dianteiros) e 32 psi (traseiros), tanque de 43 L, revisões a cada 10.000 km ou 12 meses e pacote Toyota Safety Sense. Você também pode me perguntar sobre pneus, óleo, sistema híbrido, painel, multimídia ou primeiros 1.000 km!`,
+      action: { label: route.label, href: route.href },
+    };
+  }
+
+  if (document.id === "warranty") {
+    return {
+      text: `${baseText} Seu Toyota conta com 5 anos de garantia de fábrica (8 anos para o sistema híbrido) e pode chegar a até 10 anos ou 200.000 km pelo programa Toyota 10 mantendo as revisões na rede autorizada.`,
+      action: { label: route.label, href: route.href },
+    };
+  }
+
+  return { text: baseText, action: { label: route.label, href: route.href } };
+}
+
+function tiresReply(garage: GarageData | null): ChatReply {
+  const model = garage?.vehicle.model ?? "Toyota Corolla";
+  return {
+    text: `Segundo o manual do ${model}, a pressão recomendada com os pneus frios é de 33 psi nos dianteiros e 32 psi nos traseiros (ou 35 psi com carga máxima). O sistema TPMS monitora a pressão no painel e avisa se algum pneu esvaziar. Calibre ao menos uma vez por mês e antes de viajar.`,
+    action: {
+      label: "Ver guia de Pneus e TPMS",
+      href: { pathname: "/content/[id]", params: { id: "guia-pneus-tpms" } },
+    },
+  };
+}
+
+function engineOilReply(garage: GarageData | null): ChatReply {
+  const model = garage?.vehicle.model ?? "Toyota Corolla Altis";
+  const engine = garage?.vehicle.engine ?? "1.8 Hybrid";
+  return {
+    text: `No manual do ${model} (${engine}), a especificação recomendada é óleo sintético genuíno Toyota SAE 0W-16 ou 0W-20 (capacidade de 4,2 L com filtro), fluido de freio DOT 3/DOT 4 e tanque de combustível de 43 litros (etanol ou gasolina em qualquer proporção). A troca de óleo e filtro ocorre a cada 10.000 km ou 12 meses.`,
+    action: { label: "Ver manual", href: "/manual-do-veiculo" },
+  };
+}
+
+function hybridReply(garage: GarageData | null): ChatReply {
+  const model = garage?.vehicle.model ?? "Toyota híbrido";
+  return {
+    text: `O sistema Hybrid Synergy Drive do ${model} combina o motor a combustão e o elétrico (122 cv combinados) alternando sozinho entre eles. Para economizar mais: mantenha aceleração progressiva na cidade para rodar mais tempo no modo elétrico (EV) e antecipe frenagens suaves para recarregar a bateria com a frenagem regenerativa.`,
+    action: {
+      label: "Ver guia de Economia Híbrida",
+      href: { pathname: "/content/[id]", params: { id: "economia-hibrida" } },
+    },
+  };
+}
+
+function safetyReply(): ChatReply {
+  return {
+    text: "O pacote Toyota Safety Sense (TSS) do manual inclui: Sistema de Pré-Colisão Frontal (PCS) com alerta e frenagem automática para veículos, pedestres e ciclistas, Controle de Cruzeiro Adaptativo (ACC), Assistente de Permanência em Faixa (LTA), Farol Alto Automático (AHB) e 7 airbags de série.",
+    action: {
+      label: "Ver guia Safety Sense",
+      href: {
+        pathname: "/content/[id]",
+        params: { id: "toyota-safety-sense" },
+      },
+    },
+  };
+}
+
+function firstKmReply(): ChatReply {
+  return {
+    text: "De acordo com o manual do proprietário, nos primeiros 1.000 km (período de amaciamento): evite arrancadas com acelerador a fundo, evite frenagens bruscas nos primeiros 300 km e procure variar a velocidade em rodovias para o assentamento ideal do motor, freios e transmissão.",
+    action: {
+      label: "Ver guia dos 1.000 km",
+      href: {
+        pathname: "/content/[id]",
+        params: { id: "guia-primeiros-1000-km" },
+      },
+    },
+  };
+}
+
+function dashboardMultimediaReply(garage: GarageData | null): ChatReply {
+  const model = garage?.vehicle.model ?? "seu Toyota";
+  return {
+    text: `No manual do ${model}: luzes vermelhas no painel indicam parada imediata (freio, temperatura, óleo); luzes amarelas indicam atenção (TPMS dos pneus, injeção ou sistema híbrido); e a luz verde EV indica rodagem 100% elétrica. A central multimídia possui Apple CarPlay e Android Auto sem fio, chave presencial Smart Entry e porta-malas de 470 litros.`,
+    action: { label: "Ver manual", href: "/manual-do-veiculo" },
+  };
+}
+
+function travelReply(): ChatReply {
+  return {
+    text: "Antes de pegar a estrada com seu Toyota, o manual e nosso guia recomendam: calibrar os 4 pneus e o estepe a frio, conferir nível do líquido de arrefecimento, fluido de freio e limpador de para-brisa, checar palhetas e faróis, distribuir a bagagem sem obstruir a visão e manter o CRLV-e no app.",
+    action: {
+      label: "Ver checklist de viagem",
+      href: { pathname: "/content/[id]", params: { id: "guia-viagem-longa" } },
+    },
+  };
+}
+
+function toyota10Reply(): ChatReply {
+  return {
+    text: "O programa Toyota 10 estende a garantia do veículo por até 10 anos ou 200.000 km (para uso particular) sem custo adicional de ativação. Após os 5 anos da garantia de fábrica, basta realizar as revisões programadas na rede autorizada Toyota a cada 12 meses ou 10.000 km para renovar a cobertura.",
+    action: {
+      label: "Ver guia Toyota 10",
+      href: { pathname: "/content/[id]", params: { id: "guia-toyota-10" } },
+    },
+  };
+}
+
+function modelsNewsReply(normalized: string): ChatReply {
+  if (normalized.includes("yaris")) {
+    return {
+      text: "O Yaris Cross é o novo SUV compacto híbrido flex produzido em Sorocaba (motor 1.5 flex + elétrico), com posição de dirigir elevada, ótimo consumo urbano e cobertura Toyota 10.",
+      action: {
+        label: "Ver Yaris Cross",
+        href: { pathname: "/content/[id]", params: { id: "yaris" } },
+      },
+    };
+  }
+  if (normalized.includes("rav4") || normalized.includes("blindagem")) {
+    return {
+      text: "O RAV4 conta com a versão Plug-in Hybrid XSE de 329 cv (até 61 km no modo 100% elétrico e tração AWD), novas versões híbridas full S e SX e opção de Blindagem Certificada Nível III-A com garantia Toyota 10.",
+      action: {
+        label: "Ver RAV4 Plug-in",
+        href: {
+          pathname: "/content/[id]",
+          params: { id: "rav4-plug-in-hybrid" },
+        },
+      },
+    };
+  }
+  if (normalized.includes("gr ") || normalized.includes("esportiv")) {
+    return {
+      text: "A linha GAZOO Racing no Brasil destaca o novo GR Corolla (motor 1.6 turbo de 304 cv, 40,8 kgfm e câmbio manual de 6 marchas) e o GR Yaris com tração integral GR-FOUR.",
+      action: {
+        label: "Ver GR Corolla",
+        href: {
+          pathname: "/content/[id]",
+          params: { id: "gr-corolla-interlagos" },
+        },
+      },
+    };
+  }
+  if (normalized.includes("bz4x")) {
+    return {
+      text: "O bZ4X é o primeiro SUV 100% elétrico da Toyota no Brasil, com amplo espaço interno e cobertura de até 10 anos para o sistema elétrico pelo programa Toyota 10.",
+      action: {
+        label: "Ver Toyota bZ4X",
+        href: { pathname: "/content/[id]", params: { id: "bz4x-estreia" } },
+      },
+    };
+  }
+  if (normalized.includes("sw4") || normalized.includes("hilux")) {
+    return {
+      text: "A linha Hilux e SW4 equipa motor 2.8 turbodiesel de 204 cv, tração 4x4, pacote Toyota Safety Sense e lidera o segmento de picapes e SUVs grandes em valor de revenda.",
+      action: {
+        label: "Ver notícia do SW4",
+        href: { pathname: "/content/[id]", params: { id: "sw4-lideranca" } },
+      },
+    };
+  }
+  return {
+    text: "No catálogo de Guias e Notícias do app você encontra tudo sobre os 60 anos do Corolla, Corolla Cross 2027, Yaris Cross híbrido, RAV4 Plug-in Hybrid, GR Corolla de 304 cv, bZ4X elétrico e dicas de manutenção.",
+    action: { label: "Ver Guias e Notícias", href: "/content" },
+  };
+}
+
+function profileAccountReply(context: ChatContext): ChatReply {
+  const name = context.firstName || "cliente";
+  return {
+    text: `Olá, ${name}! Na aba Perfil você consulta e atualiza seu nome completo, data de nascimento, CPF (usado para vincular automaticamente o seu Toyota na garagem) e as configurações de acessibilidade.`,
+    action: { label: "Abrir meu perfil", href: "/profile" },
+  };
 }
 
 function documentsReply(
@@ -453,7 +867,7 @@ function documentsReply(
     const document = garage.documents.find((item) => item.id === route.id);
 
     if (document) {
-      return documentReply(document, route);
+      return documentReply(document, route, garage);
     }
   }
 
@@ -590,6 +1004,28 @@ export function resolveChatReply(
 
   if (!garage) {
     switch (intent.id) {
+      case "tires":
+        return tiresReply(null);
+      case "engineOil":
+        return engineOilReply(null);
+      case "hybrid":
+        return hybridReply(null);
+      case "safety":
+        return safetyReply();
+      case "firstKm":
+        return firstKmReply();
+      case "dashboardMultimedia":
+        return dashboardMultimediaReply(null);
+      case "travel":
+        return travelReply();
+      case "toyota10":
+        return toyota10Reply();
+      case "modelsNews":
+        return modelsNewsReply(normalized);
+      case "profileAccount":
+        return profileAccountReply(context);
+      case "accessibility":
+        return accessibilityReply;
       case "help":
         return { text: helpReply };
       case "thanks":
@@ -610,6 +1046,26 @@ export function resolveChatReply(
       return statusReply(garage);
     case "financing":
       return financingReply(garage);
+    case "tires":
+      return tiresReply(garage);
+    case "engineOil":
+      return engineOilReply(garage);
+    case "hybrid":
+      return hybridReply(garage);
+    case "safety":
+      return safetyReply();
+    case "firstKm":
+      return firstKmReply();
+    case "dashboardMultimedia":
+      return dashboardMultimediaReply(garage);
+    case "travel":
+      return travelReply();
+    case "toyota10":
+      return toyota10Reply();
+    case "modelsNews":
+      return modelsNewsReply(normalized);
+    case "profileAccount":
+      return profileAccountReply(context);
     case "documents":
       return documentsReply(garage, normalized, words);
     case "recall":
@@ -620,6 +1076,8 @@ export function resolveChatReply(
       return orderReply(garage);
     case "vehicle":
       return vehicleReply(garage);
+    case "accessibility":
+      return accessibilityReply;
     case "help":
       return { text: helpReply };
     case "thanks":

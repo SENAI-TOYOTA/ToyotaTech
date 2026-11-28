@@ -17,9 +17,10 @@ import {
 } from "@/services/tracking";
 import { borders, colors, fonts, radii, spacing } from "@/theme";
 import { TrackingInfo, TrackingStep } from "@/types/tracking";
-import { canUseCorollaAltisImage } from "@/utils/vehicle";
+import { canUseCorollaAltisImage, canUseHiluxSrxImage } from "@/utils/vehicle";
 
 const mainCarImage = require("@/assets/images/corolla-main.jpg");
+const hiluxCarImage = require("@/assets/images/hilux-srx.jpg");
 const trackingStepIds = ["step-1", "step-2", "step-3", "step-4", "step-5"];
 const refreshCooldownMs = 15000;
 
@@ -226,6 +227,12 @@ export default function TrackingScreen() {
           {canUseCorollaAltisImage(trackingData?.model) ? (
             <Image
               source={mainCarImage}
+              style={styles.carImage}
+              resizeMode="contain"
+            />
+          ) : canUseHiluxSrxImage(trackingData?.model) ? (
+            <Image
+              source={hiluxCarImage}
               style={styles.carImage}
               resizeMode="contain"
             />

@@ -117,7 +117,7 @@ const TabIcon = React.memo(function TabIcon({
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
-  const bottomInset = Math.max(insets.bottom, spacing.xs);
+  const bottomInset = Math.max(insets.bottom, spacing.sm + spacing.xs);
 
   return (
     <Tabs
@@ -126,9 +126,11 @@ export default function TabsLayout() {
         headerShadowVisible: false,
         sceneStyle: styles.scene,
         tabBarShowLabel: true,
+        tabBarLabelPosition: "below-icon",
         tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
+        tabBarIconStyle: styles.tabBarIcon,
         tabBarLabelStyle: styles.tabBarLabel,
         tabBarStyle: [
           styles.tabBar,
@@ -224,22 +226,27 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     boxShadow: "0px -1px 10px rgba(0, 0, 0, 0.08)",
     elevation: 8,
-    paddingTop: spacing.xs,
+    paddingTop: 2,
   },
   tabBarItem: {
-    minHeight: 44,
+    minHeight: touch.minTarget,
     alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 2,
+    justifyContent: "flex-start",
+    paddingTop: 0,
+    paddingBottom: spacing.xs,
+  },
+  tabBarIcon: {
+    height: 22,
+    marginTop: -2,
   },
   tabBarLabel: {
     fontFamily: fonts.medium,
     fontSize: fontSize.xs,
-    marginTop: 2,
+    marginTop: 1,
   },
   tabIconWrapper: {
     width: 48,
-    height: 28,
+    height: 22,
     alignItems: "center",
     justifyContent: "center",
   },

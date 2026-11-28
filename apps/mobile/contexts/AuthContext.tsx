@@ -78,7 +78,36 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+const fallbackAuthValue: AuthContextValue = {
+  user: null,
+  token: null,
+  isAuthenticated: false,
+  isLoadingSession: false,
+  isFederatedUser: false,
+  sessionPersistence: getSessionPersistence(),
+  signIn: async () => undefined,
+  signUp: async () => ({
+    message: "",
+    requiresEmailVerification: false,
+  }),
+  signInWithTokens: async () => undefined,
+  setPassword: async () => undefined,
+  refreshUser: async () => undefined,
+  signOut: async () => undefined,
+};
+
+let latestAuthValue: AuthContextValue = fallbackAuthValue;
+
+const globalContextStore = globalThis as unknown as {
+  __toyotatechAuthContext?: ReturnType<
+    typeof createContext<AuthContextValue | null>
+  >;
+};
+
+const AuthContext =
+  globalContextStore.__toyotatechAuthContext ??
+  (globalContextStore.__toyotatechAuthContext =
+    createContext<AuthContextValue | null>(null));
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<StoredSession | null>(null);
@@ -282,13 +311,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
     ]
   );
 
+  useEffect(() => {
+    latestAuthValue = value;
+  }, [value]);
+
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within AuthProvider.");
-  }
-  return context;
+  return context ?? latestAuthValue;
 }

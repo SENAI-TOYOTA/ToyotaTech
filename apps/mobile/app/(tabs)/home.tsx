@@ -18,9 +18,10 @@ import {
   highlightImages,
   highlightImageSource,
 } from "@/utils/highlight";
-import { canUseCorollaAltisImage } from "@/utils/vehicle";
+import { canUseCorollaAltisImage, canUseHiluxSrxImage } from "@/utils/vehicle";
 
 const mainCarImage = require("@/assets/images/corolla-main.jpg");
+const hiluxCarImage = require("@/assets/images/hilux-srx.jpg");
 
 const highlightCardSize = 180;
 const novidadesPreviewCount = 3;
@@ -146,7 +147,11 @@ export default function HomeScreen() {
   const firstName = displayName.trim().split(/\s+/)[0] || "Usuário";
   const vehicle = garage?.vehicle;
   const vehicleLabel = vehicle?.model ?? "Sua Toyota";
-  const shouldUseVehicleImage = canUseCorollaAltisImage(vehicle?.model);
+  const vehicleFallbackImage = canUseCorollaAltisImage(vehicle?.model)
+    ? mainCarImage
+    : canUseHiluxSrxImage(vehicle?.model)
+      ? hiluxCarImage
+      : undefined;
   const novidades = highlights.slice(0, novidadesPreviewCount);
   const guidesPreview = highlights.slice(
     novidadesPreviewCount,
@@ -183,7 +188,7 @@ export default function HomeScreen() {
             chassi={vehicle?.chassi}
             variant="hero"
             imageUrl={vehicle?.imageUrl}
-            fallbackSource={shouldUseVehicleImage ? mainCarImage : undefined}
+            fallbackSource={vehicleFallbackImage}
           >
             <View style={styles.carLabel}>
               <Text style={styles.carLabelText}>{vehicleLabel}</Text>

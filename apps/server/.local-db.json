@@ -1,0 +1,318 @@
+{
+  "users": {
+    "cliente@toyota.com.br": {
+      "sub": "user-demo-toyota-001",
+      "email": "cliente@toyota.com.br",
+      "name": "Pedro Cliente Toyota",
+      "password": "Toyota2026",
+      "isVerified": true,
+      "isFederated": false
+    },
+    "google.cliente@toyota.com.br": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br",
+      "name": "Pedro Vieira Cavalciuk",
+      "password": "Jonas2010",
+      "isVerified": true,
+      "isFederated": true
+    }
+  },
+  "profiles": {
+    "user-demo-toyota-001": {
+      "fullName": "Pedro Cliente Toyota",
+      "birthDate": "15/05/1995",
+      "cpf": "52998224725"
+    },
+    "user-google-c26cc7bf": {
+      "fullName": "Pedro Vieira Cavalciuk",
+      "birthDate": "11/08/2006",
+      "cpf": "51338061836"
+    }
+  },
+  "garages": {
+    "user-demo-toyota-001": {
+      "userId": "user-demo-toyota-001",
+      "chassi": "CHASSI_64278",
+      "order": {
+        "orderId": "TT-64278",
+        "status": "linked",
+        "purchaseDate": "03/10/2025",
+        "dealership": "Concessionária Toyota"
+      },
+      "vehicle": {
+        "vehicleId": "CHASSI_64278",
+        "model": "Toyota Corolla Altis",
+        "version": "Hybrid 2025",
+        "color": "Branco Pérola",
+        "year": "2025",
+        "engine": "1.8 Hybrid",
+        "chassi": "CHASSI_64278"
+      },
+      "financing": {
+        "bank": "Banco Toyota do Brasil S.A",
+        "contractNumber": "FIN-2708E4C678",
+        "paidInstallments": 8,
+        "totalInstallments": 72,
+        "installmentAmount": "R$ 4.966,00",
+        "nextDueDate": "27/12/2026",
+        "boletoAvailable": true,
+        "boletoBarcode": "27084426786551204904424167961341118576442684060",
+        "status": "active"
+      },
+      "documents": [
+        {
+          "id": "invoice",
+          "title": "Nota fiscal",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "crlv",
+          "title": "CRLV-e",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "warranty",
+          "title": "Garantia Toyota",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "manual",
+          "title": "Manual do Toyota",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "maintenance-plan",
+          "title": "Plano de revisões",
+          "date": "03/10/2025",
+          "status": "available"
+        }
+      ],
+      "recalls": [],
+      "tracking": {
+        "vehicleId": "CHASSI_64278",
+        "model": "Toyota Corolla Altis",
+        "version": "Hybrid 2025",
+        "color": "Branco Pérola",
+        "year": "2025",
+        "engine": "1.8 Hybrid",
+        "chassi": "CHASSI_64278",
+        "currentStepIndex": 3,
+        "steps": [
+          {
+            "id": "1",
+            "label": "Início da produção",
+            "status": "completed",
+            "date": "10/05/2026"
+          },
+          {
+            "id": "2",
+            "label": "Pintura",
+            "status": "completed",
+            "date": "12/05/2026"
+          },
+          {
+            "id": "3",
+            "label": "Processo de montagem",
+            "status": "completed",
+            "date": "15/05/2026"
+          },
+          {
+            "id": "4",
+            "label": "Aguardando o embarque",
+            "status": "current"
+          },
+          {
+            "id": "5",
+            "label": "Em trânsito",
+            "status": "pending"
+          },
+          {
+            "id": "6",
+            "label": "Saiu para entrega",
+            "status": "pending"
+          }
+        ]
+      },
+      "matchSource": "generated_demo",
+      "matchConfidence": "generated",
+      "matchAlgorithmVersion": "cpf_v2",
+      "createdAt": 1795878772,
+      "updatedAt": 1795878772
+    },
+    "user-google-c26cc7bf": {
+      "userId": "user-google-c26cc7bf",
+      "chassi": "CHASSI_65149",
+      "order": {
+        "orderId": "TT-65149",
+        "status": "linked",
+        "purchaseDate": "03/10/2025",
+        "dealership": "Concessionária Toyota"
+      },
+      "vehicle": {
+        "vehicleId": "CHASSI_65149",
+        "model": "Toyota Hilux SRX",
+        "version": "Cabine Dupla 2025",
+        "color": "Cinza Granito",
+        "year": "2025",
+        "engine": "2.8 Diesel",
+        "chassi": "CHASSI_65149"
+      },
+      "financing": {
+        "bank": "Banco Toyota do Brasil S.A",
+        "contractNumber": "FIN-5973188D16",
+        "paidInstallments": 19,
+        "totalInstallments": 48,
+        "installmentAmount": "R$ 2.285,00",
+        "nextDueDate": "26/12/2026",
+        "boletoAvailable": true,
+        "boletoBarcode": "59731883161145295548192671492401374966554447302",
+        "status": "active"
+      },
+      "documents": [
+        {
+          "id": "invoice",
+          "title": "Nota fiscal",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "crlv",
+          "title": "CRLV-e",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "warranty",
+          "title": "Garantia Toyota",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "manual",
+          "title": "Manual do Toyota",
+          "date": "03/10/2025",
+          "status": "available"
+        },
+        {
+          "id": "maintenance-plan",
+          "title": "Plano de revisões",
+          "date": "03/10/2025",
+          "status": "available"
+        }
+      ],
+      "recalls": [],
+      "tracking": {
+        "vehicleId": "CHASSI_65149",
+        "model": "Toyota Hilux SRX",
+        "version": "Cabine Dupla 2025",
+        "color": "Cinza Granito",
+        "year": "2025",
+        "engine": "2.8 Diesel",
+        "chassi": "CHASSI_65149",
+        "currentStepIndex": 3,
+        "steps": [
+          {
+            "id": "1",
+            "label": "Início da produção",
+            "status": "completed",
+            "date": "10/05/2026"
+          },
+          {
+            "id": "2",
+            "label": "Pintura",
+            "status": "completed",
+            "date": "12/05/2026"
+          },
+          {
+            "id": "3",
+            "label": "Processo de montagem",
+            "status": "completed",
+            "date": "15/05/2026"
+          },
+          {
+            "id": "4",
+            "label": "Aguardando o embarque",
+            "status": "current"
+          },
+          {
+            "id": "5",
+            "label": "Em trânsito",
+            "status": "pending"
+          },
+          {
+            "id": "6",
+            "label": "Saiu para entrega",
+            "status": "pending"
+          }
+        ]
+      },
+      "matchSource": "generated_demo",
+      "matchConfidence": "generated",
+      "matchAlgorithmVersion": "cpf_v2",
+      "createdAt": 1795879566,
+      "updatedAt": 1795879566
+    }
+  },
+  "sessions": {
+    "local_access_e4f31ea2-d827-47c1-ad5e-b03d2e6cd6f0": {
+      "sub": "user-demo-toyota-001",
+      "email": "cliente@toyota.com.br",
+      "expiresAt": 1795882556
+    },
+    "local_access_3f850fbf-59b1-4487-ab9d-3c02a01e5303": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br",
+      "expiresAt": 1795883018
+    },
+    "local_access_4d99d7a0-0fb2-42fb-a31d-d1dfec3433b9": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br",
+      "expiresAt": 1795887648
+    },
+    "local_access_be946765-9279-4604-be1c-f4a40cb704a7": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br",
+      "expiresAt": 1795894584
+    },
+    "local_access_2f5d6100-1ff5-4506-ac40-f3235a41fea0": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br",
+      "expiresAt": 1795895165
+    },
+    "local_access_3fe24340-3090-4bad-a9a8-8445381b1210": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br",
+      "expiresAt": 1795898522
+    }
+  },
+  "refreshTokens": {
+    "local_refresh_7ec51840-5f33-4d6f-aa61-e262bbed7459": {
+      "sub": "user-demo-toyota-001",
+      "email": "cliente@toyota.com.br"
+    },
+    "local_refresh_fd789967-2e5d-4151-8796-f9f4fa46353a": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br"
+    },
+    "local_refresh_6df06801-f1c6-4e77-a6a6-f4a0bfd1a4c3": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br"
+    },
+    "local_refresh_1c66e793-341f-42d1-9b83-e72dabd90006": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br"
+    },
+    "local_refresh_15885ab2-c9a3-4247-bd92-8a62544c4609": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br"
+    },
+    "local_refresh_94cc9010-a0b2-4a70-baf5-21441c30cb09": {
+      "sub": "user-google-c26cc7bf",
+      "email": "google.cliente@toyota.com.br"
+    }
+  }
+}
