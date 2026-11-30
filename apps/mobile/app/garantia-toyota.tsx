@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft, ArrowRight } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 
@@ -198,15 +198,109 @@ export default function GarantiaToyotaScreen() {
 
       <ScreenSectionHeader
         title="Vigência e cobertura"
-        subtitle="Detalhes da garantia do seu veículo"
+        subtitle="Detalhes da garantia do seu veículo e programa Toyota 10"
         style={styles.coverageHeader}
       />
 
       <Card style={styles.coverageCard}>
+        <View style={styles.infoList}>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>Garantia de fábrica</Text>
+            <Text style={styles.infoValue}>5 anos (sem limite de km)</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>Sistema Híbrido (Bateria)</Text>
+            <Text style={styles.infoValue}>8 anos ou 200.000 km</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>Programa Toyota 10</Text>
+            <Text style={styles.infoValue}>
+              Extensão até 10 anos / 200.000 km
+            </Text>
+          </View>
+        </View>
         <Text style={styles.notice}>
-          As datas de vigência e os itens de cobertura da garantia ainda não
-          estão disponíveis neste ambiente.
+          O programa Toyota 10 estende a cobertura gratuitamente por até 10 anos
+          (renovada a cada 12 meses ou 10.000 km) ao realizar todas as revisões
+          programadas em concessionária autorizada Toyota.
         </Text>
+      </Card>
+
+      <ScreenSectionHeader
+        title="Manual do Toyota e a Garantia"
+        subtitle="Recomendações obrigatórias do Manual do Proprietário"
+        style={styles.coverageHeader}
+      />
+
+      <Card style={styles.manualCard}>
+        <Text style={styles.manualIntro}>
+          De acordo com o Manual do Proprietário do seu{" "}
+          {vehicle?.model ?? "Toyota"}, a manutenção integral da garantia
+          depende do cumprimento das seguintes diretrizes técnicas:
+        </Text>
+
+        <View style={styles.manualBulletList}>
+          <View style={styles.manualBulletRow}>
+            <View style={styles.manualBulletDot} />
+            <Text style={styles.manualBulletText}>
+              Revisões periódicas a cada 10.000 km ou 12 meses (o que ocorrer
+              primeiro) registradas no Plano de Manutenção da rede autorizada.
+            </Text>
+          </View>
+          <View style={styles.manualBulletRow}>
+            <View style={styles.manualBulletDot} />
+            <Text style={styles.manualBulletText}>
+              Uso exclusivo dos fluidos especificados no Manual do Toyota: óleo
+              sintético genuíno SAE 0W-16 / 0W-20, fluido de freio DOT 3/DOT 4 e
+              líquido Super Long Life Coolant.
+            </Text>
+          </View>
+          <View style={styles.manualBulletRow}>
+            <View style={styles.manualBulletDot} />
+            <Text style={styles.manualBulletText}>
+              Respeito ao período de amaciamento nos primeiros 1.000 km e
+              instalação apenas de Acessórios Originais homologados pela Toyota.
+            </Text>
+          </View>
+          <View style={styles.manualBulletRow}>
+            <View style={styles.manualBulletDot} />
+            <Text style={styles.manualBulletText}>
+              Atenção imediata às luzes de advertência vermelhas e amarelas do
+              painel de instrumentos descritas no Capítulo 3 do Manual.
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.manualActionsGroup}>
+          <Button
+            variant="primary"
+            layout="row"
+            title="Consultar Manual do Toyota"
+            icon={
+              <ArrowRight
+                size={iconSize}
+                strokeWidth={iconStrokeWidth}
+                color={colors.white}
+              />
+            }
+            onPress={() => router.push("/manual-do-veiculo")}
+            style={styles.actionButton}
+          />
+          <Button
+            variant="secondary"
+            layout="row"
+            title="Tirar dúvida com o Techy"
+            icon={
+              <ArrowRight
+                size={iconSize}
+                strokeWidth={iconStrokeWidth}
+                color={colors.black}
+              />
+            }
+            onPress={() => router.push("/chat")}
+            style={styles.secondaryActionButton}
+          />
+        </View>
       </Card>
     </Screen>
   );
@@ -280,6 +374,50 @@ const styles = StyleSheet.create({
   coverageCard: {
     marginTop: spacing.md,
     minHeight: coverageCardHeight,
+  },
+  manualCard: {
+    marginTop: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  manualIntro: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    lineHeight: fontSize.md + 4,
+    color: colors.textPrimary,
+  },
+  manualBulletList: {
+    marginTop: spacing.md,
+    padding: spacing.sm,
+    borderWidth: borders.thin,
+    borderColor: colors.black,
+    borderRadius: radii.sm,
+    backgroundColor: colors.grayLight,
+    gap: spacing.sm,
+  },
+  manualBulletRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.xs + 2,
+  },
+  manualBulletDot: {
+    width: 6,
+    height: 6,
+    marginTop: 6,
+    borderRadius: 3,
+    backgroundColor: colors.primary,
+  },
+  manualBulletText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: fontSize.sm,
+    lineHeight: fontSize.md + 3,
+    color: colors.black,
+  },
+  manualActionsGroup: {
+    marginTop: spacing.xs,
+  },
+  secondaryActionButton: {
+    marginTop: spacing.sm,
   },
   feedbackContainer: {
     flex: 1,

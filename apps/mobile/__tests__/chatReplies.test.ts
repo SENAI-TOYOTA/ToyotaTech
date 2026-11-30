@@ -268,6 +268,34 @@ describe("resolveChatReply", () => {
 
     expect(reply.text).toContain("não encontrei um veículo");
   });
+
+  it("redireciona duvida de troca de oleo do motor para a aba de oleo do manual", () => {
+    const reply = resolveChatReply(
+      "Queria ver como que é a troca do óleo do motor",
+      context
+    );
+
+    expect(reply.text).toContain("5W-30");
+    expect(reply.text).toContain("7,9 litros");
+    expect(reply.action).toEqual({
+      label: "Ver Óleo e Fluidos no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "oleo" } },
+    });
+  });
+
+  it("redireciona duvida de tracao 4x4 e pneus para as abas correspondentes do manual", () => {
+    const tracaoReply = resolveChatReply("Como usar a tração 4x4 L4?", context);
+    const pneusReply = resolveChatReply("Qual a calibragem do pneu?", context);
+
+    expect(tracaoReply.action).toEqual({
+      label: "Ver Tração 4x4 no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "tracao" } },
+    });
+    expect(pneusReply.action).toEqual({
+      label: "Ver Pneus e Estepe no Manual",
+      href: { pathname: "/manual-do-veiculo", params: { tab: "pneus" } },
+    });
+  });
 });
 
 describe("buildChatWelcome", () => {

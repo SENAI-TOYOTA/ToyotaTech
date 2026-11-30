@@ -70,6 +70,7 @@ jest.mock("expo-router", () => ({
     back: mockBack,
     canGoBack: () => mockCanGoBack,
   }),
+  useLocalSearchParams: () => ({}),
 }));
 
 let mockGarageValue: {
@@ -439,14 +440,14 @@ describe("GarantiaToyotaScreen", () => {
     expect(screen.getByText("CHASSI_12345")).toBeTruthy();
   });
 
-  it("declara vigencia e cobertura indisponiveis", async () => {
+  it("exibe vigencia, cobertura e programa Toyota 10", async () => {
     setGarage(
       buildGarage([buildDocument({ id: "warranty", title: "Garantia Toyota" })])
     );
     const screen = await render(<GarantiaToyotaScreen />);
 
     expect(
-      screen.getByText(/itens de cobertura da garantia ainda não/)
+      screen.getByText(/programa Toyota 10 estende a cobertura/)
     ).toBeTruthy();
   });
 
@@ -653,25 +654,34 @@ describe("ManualDoVeiculoScreen", () => {
     expect(screen.getByText(/está em processamento/)).toBeTruthy();
   });
 
-  it("exibe mensagem clara quando o conteudo ainda nao foi publicado", async () => {
+  it("exibe as 7 sub-abas do manual da Hilux SRX em ordem de prioridade", async () => {
     setGarage(
       buildGarage([buildDocument({ id: "manual", title: "Manual do Corolla" })])
     );
     const screen = await render(<ManualDoVeiculoScreen />);
 
-    expect(
-      screen.getByText(/capítulos e a busca por assunto ainda não/)
-    ).toBeTruthy();
+    expect(screen.getByText("1. Luzes do Painel")).toBeTruthy();
+    expect(screen.getByText("2. Pneus e Estepe")).toBeTruthy();
+    expect(screen.getByText("3. Óleo e Fluidos")).toBeTruthy();
+    expect(screen.getByText("4. Emergências")).toBeTruthy();
+    expect(screen.getByText("5. Tração 4x4")).toBeTruthy();
+    expect(screen.getByText("6. Segurança e Multimídia")).toBeTruthy();
+    expect(screen.getByText("7. Revisões e Capacidades")).toBeTruthy();
+    expect(screen.getByText("Luzes do Painel (Alertas)")).toBeTruthy();
+    expect(screen.getByText("Pressão do Óleo")).toBeTruthy();
   });
 
-  it("nao exibe campo de busca nem capitulos sem conteudo", async () => {
+  it("troca o conteudo ao selecionar outra sub-aba do manual", async () => {
     setGarage(
       buildGarage([buildDocument({ id: "manual", title: "Manual do Corolla" })])
     );
     const screen = await render(<ManualDoVeiculoScreen />);
 
-    expect(screen.queryByPlaceholderText(/buscar/i)).toBeNull();
-    expect(screen.queryByText(/Capítulo 1/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Óleo, Fluidos e Combustível"));
+
+    expect(screen.getByText("Aba 3 de 7")).toBeTruthy();
+    expect(screen.getByText("5W-30 ACEA C2 • 7,9 L")).toBeTruthy();
+    expect(screen.getByText("Diesel S10 • 80 L")).toBeTruthy();
   });
 
   it("exibe mensagem clara quando o veiculo nao possui manual", async () => {

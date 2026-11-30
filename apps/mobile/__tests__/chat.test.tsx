@@ -169,7 +169,12 @@ jest.mock("lucide-react-native", () => {
   return {
     ArrowLeft: View,
     ArrowUpRight: View,
+    Hand: View,
+    Mic: View,
+    MicOff: View,
     Send: View,
+    Volume2: View,
+    VolumeX: View,
   };
 });
 
