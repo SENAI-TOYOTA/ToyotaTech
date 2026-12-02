@@ -9,16 +9,20 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { hasCompleteProfile } from "@/profileValidation";
-import { colors } from "@/theme";
+import { borders, colors, radii, spacing } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 WebBrowser.maybeCompleteAuthSession();
 
-function AppNavigator() {
+const phoneWidth = 393;
+const phoneHeight = 852;
+const phoneFrameRadius = radii.lg + radii.lg;
+
+function AppNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
   const router = useRouter();
   const segments = useSegments();
   const { isAuthenticated, isLoadingSession, user } = useAuth();
@@ -28,7 +32,7 @@ function AppNavigator() {
   const needsProfile = Boolean(isAuthenticated) && !hasCompleteProfile(user);
 
   useEffect(() => {
-    if (isLoadingSession) {
+    if (!fontsLoaded || isLoadingSession) {
       return;
     }
 
@@ -51,6 +55,7 @@ function AppNavigator() {
       }
     }
   }, [
+    fontsLoaded,
     isAuthenticated,
     isInAuthGroup,
     isInProfileSetup,
@@ -59,7 +64,7 @@ function AppNavigator() {
     router,
   ]);
 
-  if (isLoadingSession) {
+  if (!fontsLoaded || isLoadingSession) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -72,7 +77,14 @@ function AppNavigator() {
       screenOptions={{
         headerShown: false,
       }}
-    />
+    >
+      <Stack.Screen
+        name="chat"
+        options={{
+          animation: "slide_from_bottom",
+        }}
+      />
+    </Stack>
   );
 }
 
@@ -90,15 +102,21 @@ export default function RootLayout() {
     }
   }, [fontsLoaded]);
 
-  if (!fontsLoaded) {
-    return null;
-  }
-
-  return (
+  const content = (
     <AuthProvider>
-      <AppNavigator />
+      <AppNavigator fontsLoaded={fontsLoaded} />
     </AuthProvider>
   );
+
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.webStage}>
+        <View style={styles.webPhoneFrame}>{content}</View>
+      </View>
+    );
+  }
+
+  return content;
 }
 
 const styles = StyleSheet.create({
@@ -107,5 +125,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.background,
+  },
+  webStage: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.grayLight,
+    paddingVertical: spacing.md,
+  },
+  webPhoneFrame: {
+    width: "100%",
+    maxWidth: phoneWidth,
+    height: "100%",
+    maxHeight: phoneHeight,
+    backgroundColor: colors.background,
+    borderWidth: borders.strong,
+    borderColor: colors.black,
+    borderRadius: phoneFrameRadius,
+    overflow: "hidden",
   },
 });

@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { ArrowLeft, Check } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 
 import InteractivePressable from "@/components/ui/InteractivePressable";
 import Screen from "@/components/ui/Screen";
@@ -17,9 +17,10 @@ import {
 } from "@/services/tracking";
 import { borders, colors, fonts, radii, spacing } from "@/theme";
 import { TrackingInfo, TrackingStep } from "@/types/tracking";
-import { canUseCorollaAltisImage } from "@/utils/vehicle";
+import { canUseCorollaAltisImage, canUseHiluxSrxImage } from "@/utils/vehicle";
 
 const mainCarImage = require("@/assets/images/corolla-main.jpg");
+const hiluxCarImage = require("@/assets/images/hilux-srx.jpg");
 const trackingStepIds = ["step-1", "step-2", "step-3", "step-4", "step-5"];
 const refreshCooldownMs = 15000;
 
@@ -119,12 +120,14 @@ export default function TrackingScreen() {
         header={header}
         contentStyle={styles.contentContainer}
       >
-        <Skeleton
-          accessibilityLabel="Carregando status do veículo"
-          height={300}
-          borderRadius={radii.sm}
-          style={styles.carCard}
-        />
+        <View style={[styles.carCard, styles.carLoadingCard]}>
+          <ActivityIndicator
+            size="large"
+            color={colors.primary}
+            accessibilityRole="progressbar"
+            accessibilityLabel="Carregando status do veículo"
+          />
+        </View>
         <Skeleton
           height={24}
           width={140}
@@ -224,6 +227,12 @@ export default function TrackingScreen() {
           {canUseCorollaAltisImage(trackingData?.model) ? (
             <Image
               source={mainCarImage}
+              style={styles.carImage}
+              resizeMode="contain"
+            />
+          ) : canUseHiluxSrxImage(trackingData?.model) ? (
+            <Image
+              source={hiluxCarImage}
               style={styles.carImage}
               resizeMode="contain"
             />
@@ -383,6 +392,11 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     backgroundColor: colors.white,
     padding: spacing.md,
+  },
+  carLoadingCard: {
+    height: 300,
+    alignItems: "center",
+    justifyContent: "center",
   },
   carImageContainer: {
     height: 180,
